@@ -1,0 +1,116 @@
+# ----------------------------------------------------------
+# PROBLEMA 1 – LABERINTO CON BACKTRACKING Y ENERGÍA
+# ----------------------------------------------------------
+
+# Laberinto según la figura del examen
+laberinto = [
+    [1,1,1,1,1,1,1,1,1],
+    [1,99,1,1,1,99,1,99,1],
+    [1,1,1,99,1,99,1,99,1],
+    [99,1,99,1,1,1,1,1,1],
+    [1,1,1,1,99,99,99,99,1],
+    [1,99,1,1,1,1,1,99,1],
+    [1,1,99,99,99,1,1,99,1],
+    [1,99,1,1,1,1,99,1,1],
+    ["F",99,1,1,1,1,1,1,1]
+]
+
+# Posición inicial (F)
+inicio = (8, 0)
+# Posición final (celda verde en la figura)
+meta = (0, 8)
+
+# Energía inicial
+ENERGIA_INICIAL = 18
+
+
+# ----------------------------------------------------------
+# Función que calcula el costo de una celda
+# ----------------------------------------------------------
+def costo(c):
+    if c == "F":
+        return 0
+    if c == 99:
+        return None  # Pared
+    return c        # Positivo o negativo
+
+
+# ----------------------------------------------------------
+# Backtracking para buscar la salida
+# ----------------------------------------------------------
+def buscar(x, y, energia, visitado, camino):
+    # Límites
+    if x < 0 or x >= 9 or y < 0 or y >= 9:
+        return False
+
+    celda = laberinto[x][y]
+
+    # Si es pared, imposible
+    if celda == 99:
+        return False
+
+    # Evitar ciclos
+    if (x, y) in visitado:
+        return False
+
+    # Si llegamos a la meta
+    if (x, y) == meta:
+        camino.append((x, y))
+        return True
+
+    # Calculamos energía
+    nuevo = energia - costo(celda)
+    if nuevo < 0:
+        return False
+
+    # Marcamos visita
+    visitado.add((x, y))
+    camino.append((x, y))
+
+    # Movimientos: abajo, arriba, derecha, izquierda
+    movs = [(1,0), (-1,0), (0,1), (0,-1)]
+
+    for dx, dy in movs:
+        if buscar(x + dx, y + dy, nuevo, visitado, camino):
+            return True
+
+    # Backtracking
+    camino.pop()
+    visitado.remove((x, y))
+    return False
+
+
+# ----------------------------------------------------------
+# Función para imprimir el laberinto
+# ----------------------------------------------------------
+def imprimir_laberinto():
+    for fila in laberinto:
+        print(" ".join(str(e).rjust(3) for e in fila))
+    print()
+
+
+# ----------------------------------------------------------
+# PROGRAMA PRINCIPAL
+# ----------------------------------------------------------
+def main():
+    print("Laberinto:\n")
+    imprimir_laberinto()
+
+    camino = []
+    visitado = set()
+
+    print(f"Energía inicial: {ENERGIA_INICIAL}\n")
+    print("Buscando camino...\n")
+
+    if buscar(inicio[0], inicio[1], ENERGIA_INICIAL, visitado, camino):
+        print("¡Camino encontrado!\n")
+        print("Camino seguido:")
+        for paso in camino:
+            print(paso, end=" -> ")
+        print("META")
+    else:
+        print("No se pudo encontrar un camino con la energía disponible.")
+
+
+# Ejecutamos
+main()
